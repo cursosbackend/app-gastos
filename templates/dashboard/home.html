@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">Dashboard</h1>
+    <form method="get">
+        <input type="month" name="month" value="{{ month }}" onchange="this.form.submit()" class="border rounded px-3 py-1.5">
+    </form>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white p-5 rounded shadow">
+        <p class="text-sm text-gray-500">Ingresos</p>
+        <p class="text-2xl font-bold text-green-600">${{ income_total|floatformat:0 }}</p>
+    </div>
+    <div class="bg-white p-5 rounded shadow">
+        <p class="text-sm text-gray-500">Gastos</p>
+        <p class="text-2xl font-bold text-red-600">${{ expense_total|floatformat:0 }}</p>
+    </div>
+    <div class="bg-white p-5 rounded shadow">
+        <p class="text-sm text-gray-500">Balance</p>
+        <p class="text-2xl font-bold {% if balance >= 0 %}text-indigo-600{% else %}text-red-600{% endif %}">${{ balance|floatformat:0 }}</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white p-5 rounded shadow">
+        <h2 class="font-bold mb-3">Gastos por categoría</h2>
+        {% if expenses_by_category %}
+            <ul class="space-y-2">
+                {% for cat in expenses_by_category %}
+                    <li class="flex justify-between text-sm">
+                        <span>{{ cat.category__name|default:"Sin categoría" }}</span>
+                        <span class="font-medium">${{ cat.total|floatformat:0 }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% if top_category %}
+                <p class="text-xs text-gray-400 mt-3">Mayor gasto: {{ top_category.category__name }} (${{ top_category.total|floatformat:0 }})</p>
+            {% endif %}
+        {% else %}
+            <p class="text-sm text-gray-400">Sin gastos este mes.</p>
+        {% endif %}
+    </div>
+
+    <div class="bg-white p-5 rounded shadow">
+        <h2 class="font-bold mb-3">Últimos movimientos</h2>
+        {% if recent_transactions %}
+            <ul class="space-y-2">
+                {% for t in recent_transactions %}
+                    <li class="flex justify-between text-sm">
+                        <span>{{ t.date|date:"d/m" }} — {{ t.description|truncatechars:25 }}</span>
+                        <span class="{% if t.type == 'income' %}text-green-600{% else %}text-red-600{% endif %} font-medium">
+                            ${{ t.amount|floatformat:0 }}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-sm text-gray-400">Sin movimientos aún.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

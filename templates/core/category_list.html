@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+    <h1 class="text-2xl font-bold">Categorías</h1>
+    <a href="{% url 'category_create' %}" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Nueva categoría</a>
+</div>
+
+<div class="bg-white rounded shadow overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-gray-50 text-left text-sm text-gray-600">
+            <tr>
+                <th class="px-4 py-3">Nombre</th>
+                <th class="px-4 py-3">Tipo</th>
+                <th class="px-4 py-3">Acciones</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y">
+            {% for cat in categories %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3">{{ cat.name }}</td>
+                    <td class="px-4 py-3">
+                        {% if cat.type == 'income' %}
+                            <span class="text-green-600">Ingreso</span>
+                        {% else %}
+                            <span class="text-red-600">Gasto</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 flex gap-2">
+                        <a href="{% url 'category_update' cat.pk %}" class="text-indigo-600 hover:underline text-sm">Editar</a>
+                        <a href="{% url 'category_delete' cat.pk %}" class="text-red-600 hover:underline text-sm">Eliminar</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="3" class="px-4 py-8 text-center text-gray-500">No hay categorías. <a href="{% url 'category_create' %}" class="text-indigo-600 hover:underline">Crea una</a></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

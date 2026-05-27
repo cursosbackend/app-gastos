@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+    <h1 class="text-2xl font-bold">Movimientos</h1>
+    <a href="{% url 'transaction_create' %}" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Nuevo movimiento</a>
+</div>
+
+<form method="get" class="bg-white p-4 rounded shadow mb-4 flex flex-wrap gap-4 items-end">
+    <div>
+        <label class="block text-sm text-gray-600">Mes</label>
+        <input type="month" name="month" value="{{ current_month }}" class="border rounded px-2 py-1">
+    </div>
+    <div>
+        <label class="block text-sm text-gray-600">Tipo</label>
+        <select name="type" class="border rounded px-2 py-1">
+            <option value="">Todos</option>
+            <option value="income" {% if current_type == 'income' %}selected{% endif %}>Ingreso</option>
+            <option value="expense" {% if current_type == 'expense' %}selected{% endif %}>Gasto</option>
+        </select>
+    </div>
+    <div>
+        <label class="block text-sm text-gray-600">Categoría</label>
+        <select name="category" class="border rounded px-2 py-1">
+            <option value="">Todas</option>
+            {% for cat in categories %}
+                <option value="{{ cat.pk }}" {% if current_category == cat.pk|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="bg-indigo-600 text-white px-3 py-1.5 rounded hover:bg-indigo-700">Filtrar</button>
+</form>
+
+<div class="bg-white rounded shadow overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-gray-50 text-left text-sm text-gray-600">
+            <tr>
+                <th class="px-4 py-3">Fecha</th>
+                <th class="px-4 py-3">Tipo</th>
+                <th class="px-4 py-3">Categoría</th>
+                <th class="px-4 py-3">Descripción</th>
+                <th class="px-4 py-3 text-right">Monto</th>
+                <th class="px-4 py-3">Acciones</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y">
+            {% for t in transactions %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3">{{ t.date|date:"d/m/Y" }}</td>
+                    <td class="px-4 py-3">
+                        {% if t.type == 'income' %}
+                            <span class="text-green-600 font-medium">Ingreso</span>
+                        {% else %}
+                            <span class="text-red-600 font-medium">Gasto</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">{{ t.category.name|default:"Sin categoría" }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ t.description|truncatechars:40 }}</td>
+                    <td class="px-4 py-3 text-right font-medium">${{ t.amount|floatformat:0 }}</td>
+                    <td class="px-4 py-3 flex gap-2">
+                        <a href="{% url 'transaction_update' t.pk %}" class="text-indigo-600 hover:underline text-sm">Editar</a>
+                        <a href="{% url 'transaction_delete' t.pk %}" class="text-red-600 hover:underline text-sm">Eliminar</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="6" class="px-4 py-8 text-center text-gray-500">No hay movimientos. <a href="{% url 'transaction_create' %}" class="text-indigo-600 hover:underline">Registra uno</a></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
